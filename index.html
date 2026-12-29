@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ورشة الحسن للسيارات</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-black: #0a0a0a;
+      --bg-charcoal: #161616;
+      --bg-card: #202020;
+      --gold: #d4af37;
+      --gold-light: #f0cf65;
+      --gold-dark: #9c7c19;
+      --text-main: #f5f5f5;
+      --text-muted: #a8a8a8;
+      --border: #333333;
+      --danger: #d9534f;
+      --success: #2ea043;
+    }
+    * { box-sizing: border-box; font-family: 'Cairo', sans-serif; }
+    body {
+      margin: 0;
+      background: linear-gradient(180deg, var(--bg-black), var(--bg-charcoal));
+      color: var(--text-main);
+      min-height: 100vh;
+    }
+    header {
+      background: #0e0e0e;
+      border-bottom: 1px solid var(--gold-dark);
+      padding: 14px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand img {
+      width: 44px; height: 44px; border-radius: 10px;
+      object-fit: cover; border: 1px solid var(--gold); display: none;
+    }
+    .brand-title { font-size: 18px; font-weight: 800; color: var(--gold); }
+    .brand-sub { font-size: 12px; color: var(--text-muted); }
+    .container { max-width: 1120px; margin: 0 auto; padding: 18px; }
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    h2, h3 { margin: 0 0 12px; color: var(--gold-light); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+    label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #111;
+      color: var(--text-main);
+      font-size: 14px;
+    }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--gold); }
+    button {
+      background: var(--gold);
+      color: #111;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button:hover { background: var(--gold-light); }
+    button.secondary { background: #2c2c2c; color: var(--text-main); border: 1px solid var(--border); }
+    button.danger { background: var(--danger); color: #fff; }
+    .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .tab-btn.active { outline: 2px solid var(--gold-light); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat { background: #141414; border: 1px solid var(--gold-dark); border-radius: 12px; padding: 14px; }
+    .stat .val { font-size: 20px; font-weight: 800; color: var(--gold); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 10px 8px; text-align: right; }
+    th { color: var(--gold); }
+    .stages { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .stages img { width: 100%; height: 90px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .row-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+    .hidden { display: none !important; }
+    @media print {
+      header, .tabs, .no-print { display: none !important; }
+      body { background: #fff; color: #000; }
+      .card { background: #fff; color: #000; border: 1px solid #000; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <img id="headerLogo" alt="شعار الورشة" />
+      <div>
+        <div class="brand-title">ورشة الحسن للسيارات</div>
+        <div class="brand-sub">للتواصل: 777298285 — العملة: YER</div>
+      </div>
+    </div>
+    <div id="sessionBar" class="row-actions hidden">
+      <span id="roleBadge" style="color:var(--gold);font-weight:700;"></span>
+      <button class="secondary" onclick="logout()">خروج</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- شاشة تسجيل الدخول (بدون زر شعار) -->
+    <section id="loginView" class="card" style="max-width:460px;margin:32px auto;">
+      <h2>تسجيل الدخول</h2>
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="modeAdminBtn" onclick="setLoginMode('admin')">المدير</button>
+        <button type="button" class="tab-btn secondary" id="modeClientBtn" onclick="setLoginMode('client')">العميل</button>
+      </div>
+      <div id="adminLoginForm">
+        <div style="margin-bottom:10px;">
+          <label>اسم المستخدم</label>
+          <input id="adminUser" placeholder="Hasanalkebsi" />
+        </div>
+        <div style="margin-bottom:14px;">
+          <label>كلمة المرور</label>
+          <input id="adminPass" type="password" placeholder="••••••••" />
+        </div>
+        <button style="width:100%;" onclick="loginAdmin()">دخول المدير</button>
+      </div>
+      <div id="clientLoginForm" class="hidden">
+        <div style="margin-bottom:14px;">
+          <label>رقم هاتف العميل أو رقم اللوحة</label>
+          <input id="clientQuery" placeholder="مثال: 777000000 أو 12345" />
+        </div>
+        <button style="width:100%;" onclick="loginClient()">متابعة حالة السيارة</button>
+      </div>
+    </section>
+
+    <!-- لوحة المدير -->
+    <section id="adminView" class="hidden">
+      <div class="stats" id="statsBox"></div>
+
+      <div class="tabs no-print">
+        <button class="tab-btn active" onclick="switchTab('orders', this)">السيارات والطلبات</button>
+        <button class="tab-btn secondary" onclick="switchTab('settings', this)">إعدادات الورشة والنسخ الاحتياطي</button>
+      </div>
+
+      <div id="tab-orders">
+        <div class="card no-print">
+          <h3>إضافة / تحديث طلب سيارة</h3>
+          <input type="hidden" id="editId" />
+          <div class="grid">
+            <div><label>اسم العميل</label><input id="cName" /></div>
+            <div><label>رقم الهاتف</label><input id="cPhone" /></div>
+            <div><label>نوع السيارة والموديل</label><input id="carModel" /></div>
+            <div><label>رقم اللوحة</label><input id="carPlate" /></div>
+            <div>
+              <label>الحالة</label>
+              <select id="status">
+                <option value="قيد الفحص">قيد الفحص</option>
+                <option value="قيد العمل">قيد العمل</option>
+                <option value="بانتظار قطع غيار">بانتظار قطع غيار</option>
+                <option value="جاهزة للتسليم">جاهزة للتسليم</option>
+              </select>
+            </div>
+            <div><label>أجور اليد العاملة (YER)</label><input id="laborFee" type="number" value="0" /></div>
+            <div><label>تكلفة قطع الغيار (YER)</label><input id="partsCost" type="number" value="0" /></div>
+            <div><label>مصروفات إضافية (YER)</label><input id="extraExpense" type="number" value="0" /></div>
+            <div><label>المدفوع مقدماً (YER)</label><input id="paidAmount" type="number" value="0" /></div>
+          </div>
+
+          <div class="grid" style="margin-top:12px;">
+            <div><label>صورة قبل العمل</label><input type="file" accept="image/*" onchange="handleStageImage(this,'before')" /></div>
+            <div><label>صورة أثناء العمل</label><input type="file" accept="image/*" onchange="handleStageImage(this,'during')" /></div>
+            <div><label>صورة بعد العمل</label><input type="file" accept="image/*" onchange="handleStageImage(this,'after')" /></div>
+          </div>
+
+          <div style="margin-top:12px;" class="row-actions">
+            <button onclick="saveOrder()">حفظ الطلب</button>
+            <button class="secondary" onclick="resetForm()">تفريغ الحقول</button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>سجل السيارات والفواتير</h3>
+          <div style="overflow-x:auto;">
+            <table>
+              <thead>
+                <tr>
+                  <th>العميل</th>
+                  <th>السيارة / اللوحة</th>
+                  <th>الحالة</th>
+                  <th>الإجمالي (YER)</th>
+                  <th>المتبقي (YER)</th>
+                  <th class="no-print">إجراءات</th>
+                </tr>
+              </thead>
+              <tbody id="ordersTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="tab-settings" class="hidden">
+        <div class="card">
+          <h3>شعار الورشة المحلي</h3>
+          <input type="file" accept="image/*" onchange="uploadLogo(this)" />
+        </div>
+        <div class="card">
+          <h3>النسخ الاحتياطي والاستعادة (JSON)</h3>
+          <div class="row-actions">
+            <button onclick="exportBackup()">تصدير نسخة احتياطية</button>
+            <label class="secondary" style="padding:10px 16px;border-radius:10px;cursor:pointer;">
+              استعادة نسخة
+              <input type="file" accept="application/json" style="display:none;" onchange="importBackup(this)" />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- عرض العميل -->
+    <section id="clientView" class="hidden"></section>
+
+    <!-- نافذة الفاتورة القابلة للطباعة -->
+    <section id="invoiceModal" class="card hidden"></section>
+  </main>
+
+  <script>
+    const ADMIN_USER = 'Hasanalkebsi';
+    const ADMIN_PASS = '777298285133522';
+    const WORKSHOP_PHONE = '777298285';
+    const STORAGE_KEY = 'alhasan_workshop_data_v1';
+
+    let state = loadState();
+    let draftImages = { before: '', during: '', after: '' };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { orders: [], logo: '' };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      applyLogo();
+    }
+
+    function applyLogo() {
+      const img = document.getElementById('headerLogo');
+      if (state.logo) {
+        img.src = state.logo;
+        img.style.display = 'block';
+      } else {
+        img.style.display = 'none';
+      }
+    }
+
+    function formatYER(n) {
+      return Number(n || 0).toLocaleString('ar-YE') + ' YER';
+    }
+
+    function setLoginMode(mode) {
+      const isAdmin = mode === 'admin';
+      document.getElementById('adminLoginForm').classList.toggle('hidden', !isAdmin);
+      document.getElementById('clientLoginForm').classList.toggle('hidden', isAdmin);
+      document.getElementById('modeAdminBtn').classList.toggle('secondary', !isAdmin);
+      document.getElementById('modeClientBtn').classList.toggle('secondary', isAdmin);
+    }
+
+    function loginAdmin() {
+      const u = document.getElementById('adminUser').value.trim();
+      const p = document.getElementById('adminPass').value.trim();
+      if (u === ADMIN_USER && p === ADMIN_PASS) {
+        document.getElementById('loginView').classList.add('hidden');
+        document.getElementById('clientView').classList.add('hidden');
+        document.getElementById('adminView').classList.remove('hidden');
+        document.getElementById('sessionBar').classList.remove('hidden');
+        document.getElementById('roleBadge').textContent = 'المدير: ' + ADMIN_USER;
+        renderAdmin();
+      } else {
+        alert('بيانات الدخول غير صحيحة');
+      }
+    }
+
+    function loginClient() {
+      const q = document.getElementById('clientQuery').value.trim();
+      if (!q) return alert('أدخل رقم الهاتف أو اللوحة');
+      const matches = state.orders.filter(o => o.phone.includes(q) || o.plate.includes(q));
+      document.getElementById('loginView').classList.add('hidden');
+      document.getElementById('adminView').classList.add('hidden');
+      document.getElementById('clientView').classList.remove('hidden');
+      document.getElementById('sessionBar').classList.remove('hidden');
+      document.getElementById('roleBadge').textContent = 'متابعة عميل';
+      renderClient(matches, q);
+    }
+
+    function logout() {
+      location.reload();
+    }
+
+    function switchTab(tab, btn) {
+      document.querySelectorAll('.tabs .tab-btn').forEach(b => b.classList.add('secondary'));
+      btn.classList.remove('secondary');
+      document.getElementById('tab-orders').classList.toggle('hidden', tab !== 'orders');
+      document.getElementById('tab-settings').classList.toggle('hidden', tab !== 'settings');
+    }
+
+    function compressImage(file, callback) {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 800;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          callback(canvas.toDataURL('image/jpeg', 0.72));
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleStageImage(input, stage) {
+      const file = input.files[0];
+      if (!file) return;
+      compressImage(file, dataUrl => { draftImages[stage] = dataUrl; });
+    }
+
+    function uploadLogo(input) {
+      const file = input.files[0];
+      if (!file) return;
+      compressImage(file, dataUrl => {
+        state.logo = dataUrl;
+        saveState();
+        alert('تم تحديث شعار الورشة محلياً');
+      });
+    }
+
+    function saveOrder() {
+      const id = document.getElementById('editId').value || String(Date.now());
+      const existing = state.orders.find(o => o.id === id);
+      const order = {
+        id,
+        name: document.getElementById('cName').value.trim(),
+        phone: document.getElementById('cPhone').value.trim(),
+        model: document.getElementById('carModel').value.trim(),
+        plate: document.getElementById('carPlate').value.trim(),
+        status: document.getElementById('status').value,
+        laborFee: Number(document.getElementById('laborFee').value || 0),
+        partsCost: Number(document.getElementById('partsCost').value || 0),
+        extraExpense: Number(document.getElementById('extraExpense').value || 0),
+        paidAmount: Number(document.getElementById('paidAmount').value || 0),
+        images: {
+          before: draftImages.before || (existing?.images?.before || ''),
+          during: draftImages.during || (existing?.images?.during || ''),
+          after: draftImages.after || (existing?.images?.after || '')
+        }
+      };
+      if (!order.name || !order.phone) return alert('أدخل اسم العميل ورقم الهاتف');
+      if (existing) {
+        state.orders = state.orders.map(o => o.id === id ? order : o);
+      } else {
+        state.orders.unshift(order);
+      }
+      saveState();
+      resetForm();
+      renderAdmin();
+    }
+
+    function editOrder(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      document.getElementById('editId').value = o.id;
+      document.getElementById('cName').value = o.name;
+      document.getElementById('cPhone').value = o.phone;
+      document.getElementById('carModel').value = o.model;
+      document.getElementById('carPlate').value = o.plate;
+      document.getElementById('status').value = o.status;
+      document.getElementById('laborFee').value = o.laborFee;
+      document.getElementById('partsCost').value = o.partsCost;
+      document.getElementById('extraExpense').value = o.extraExpense;
+      document.getElementById('paidAmount').value = o.paidAmount;
+      draftImages = { ...o.images };
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function deleteOrder(id) {
+      if (!confirm('حذف هذا الطلب؟')) return;
+      state.orders = state.orders.filter(o => o.id !== id);
+      saveState();
+      renderAdmin();
+    }
+
+    function resetForm() {
+      ['editId','cName','cPhone','carModel','carPlate'].forEach(id => document.getElementById(id).value = '');
+      ['laborFee','partsCost','extraExpense','paidAmount'].forEach(id => document.getElementById(id).value = '0');
+      document.getElementById('status').value = 'قيد الفحص';
+      draftImages = { before: '', during: '', after: '' };
+    }
+
+    function calcTotal(o) {
+      return Number(o.laborFee || 0) + Number(o.partsCost || 0) + Number(o.extraExpense || 0);
+    }
+
+    function renderAdmin() {
+      const totalRevenue = state.orders.reduce((s, o) => s + calcTotal(o), 0);
+      const totalPaid = state.orders.reduce((s, o) => s + Number(o.paidAmount || 0), 0);
+      document.getElementById('statsBox').innerHTML = `
+        <div class="stat"><div>عدد السيارات</div><div class="val">${state.orders.length}</div></div>
+        <div class="stat"><div>إجمالي الفواتير</div><div class="val">${formatYER(totalRevenue)}</div></div>
+        <div class="stat"><div>المحصل</div><div class="val">${formatYER(totalPaid)}</div></div>
+        <div class="stat"><div>المتبقي</div><div class="val">${formatYER(totalRevenue - totalPaid)}</div></div>
+      `;
+
+      document.getElementById('ordersTable').innerHTML = state.orders.map(o => {
+        const total = calcTotal(o);
+        const rem = total - Number(o.paidAmount || 0);
+        return `
+          <tr>
+            <td>${o.name}<br><small style="color:var(--text-muted)">${o.phone}</small></td>
+            <td>${o.model || '-'}<br><small style="color:var(--gold)">${o.plate || '-'}</small></td>
+            <td>${o.status}</td>
+            <td>${formatYER(total)}</td>
+            <td>${formatYER(rem)}</td>
+            <td class="no-print row-actions">
+              <button class="secondary" onclick="editOrder('${o.id}')">تعديل</button>
+              <button onclick="openInvoice('${o.id}')">فاتورة</button>
+              <button class="danger" onclick="deleteOrder('${o.id}')">حذف</button>
+            </td>
+          </tr>
+        `;
+      }).join('') || '<tr><td colspan="6" style="text-align:center;color:var(--text-muted)">لا توجد طلبات بعد</td></tr>';
+    }
+
+    function openInvoice(id) {
+      const o = state.orders.find(x => x.id === id);
+      if (!o) return;
+      const total = calcTotal(o);
+      const rem = total - Number(o.paidAmount || 0);
+      const box = document.getElementById('invoiceModal');
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <h2>فاتورة — ورشة الحسن للسيارات</h2>
+        <p>هاتف الورشة: ${WORKSHOP_PHONE} | العميل: ${o.name} (${o.phone}) | السيارة: ${o.model} - ${o.plate}</p>
+        <p>أجور اليد العاملة: ${formatYER(o.laborFee)} | قطع الغيار: ${formatYER(o.partsCost)} | مصروفات: ${formatYER(o.extraExpense)}</p>
+        <p><strong>الإجمالي: ${formatYER(total)}</strong> | المدفوع: ${formatYER(o.paidAmount)} | <strong>المتبقي: ${formatYER(rem)}</strong></p>
+        <div class="stages">
+          ${o.images.before ? `<img src="${o.images.before}" alt="قبل" />` : ''}
+          ${o.images.during ? `<img src="${o.images.during}" alt="أثناء" />` : ''}
+          ${o.images.after ? `<img src="${o.images.after}" alt="بعد" />` : ''}
+        </div>
+        <div class="row-actions no-print" style="margin-top:14px;">
+          <button onclick="window.print()">طباعة الفاتورة</button>
+          <button class="secondary" onclick="document.getElementById('invoiceModal').classList.add('hidden')">إغلاق</button>
+        </div>
+      `;
+    }
+
+    function renderClient(matches, q) {
+      const box = document.getElementById('clientView');
+      if (!matches.length) {
+        box.innerHTML = `<div class="card"><h3>لم يتم العثور على سيارة مطابقة لـ "${q}"</h3><p>للتواصل مع الورشة: ${WORKSHOP_PHONE}</p></div>`;
+        return;
+      }
+      box.innerHTML = matches.map(o => {
+        const total = calcTotal(o);
+        const rem = total - Number(o.paidAmount || 0);
+        return `
+          <div class="card">
+            <h3>${o.model || 'سيارة'} — ${o.plate || ''}</h3>
+            <p>الحالة: <strong style="color:var(--gold)">${o.status}</strong></p>
+            <p>الإجمالي: ${formatYER(total)} | المدفوع: ${formatYER(o.paidAmount)} | المتبقي: ${formatYER(rem)}</p>
+            <div class="stages">
+              ${o.images.before ? `<div><small>قبل</small><img src="${o.images.before}" /></div>` : ''}
+              ${o.images.during ? `<div><small>أثناء</small><img src="${o.images.during}" /></div>` : ''}
+              ${o.images.after ? `<div><small>بعد</small><img src="${o.images.after}" /></div>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function exportBackup() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'alhasan-workshop-backup.json';
+      a.click();
+    }
+
+    function importBackup(input) {
+      const file = input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        try {
+          state = JSON.parse(e.target.result);
+          saveState();
+          renderAdmin();
+          alert('تمت استعادة النسخة الاحتياطية');
+        } catch (err) {
+          alert('ملف النسخة غير صالح');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    applyLogo();
+  </script>
+</body>
+</html>
